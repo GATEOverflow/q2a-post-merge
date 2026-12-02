@@ -140,14 +140,27 @@ class qa_html_theme_layer extends qa_html_theme_base
 
 			if ($merge_to_postid) {
 				$this->output('<style>
-#mergeDup{margin:10px 0 0;padding:8px 12px;background:#fdecec;border:1px solid #e0b4b4;border-radius:6px;color:#333;}
-#mergeDup h3{margin:0 0 6px;}
-#mergeDup input[type=text],#mergeDup select{background:#fff;color:#222;border:1px solid #bbb;border-radius:4px;padding:2px 6px;}
-html[data-theme="dark"] #mergeDup{background:#2b1d1f;border-color:#5a3a3e;color:#e6e6e6;}
-html[data-theme="dark"] #mergeDup input[type=text],html[data-theme="dark"] #mergeDup select{background:#16161f;color:#e6e6e6;border-color:#4a4a5a;}
-html[data-theme="dark"] #mergeDup .qa-form-tall-label{color:#e6e6e6;}
+#mergeDup{--md-bg:#fff;--md-fg:#1f2937;--md-muted:#6b7280;--md-border:#e5e7eb;--md-input:#f9fafb;--md-accent:#b91c1c;--md-accent-bg:#fef2f2;
+	margin:14px 0 0;padding:16px 18px;background:var(--md-bg);color:var(--md-fg);border:1px solid var(--md-border);border-left:4px solid var(--md-accent);border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+html[data-theme="dark"] #mergeDup{--md-bg:#1c1c24;--md-fg:#e5e7eb;--md-muted:#9ca3af;--md-border:#33333f;--md-input:#121218;--md-accent:#f87171;--md-accent-bg:#2a1a1c;
+	background:var(--md-bg);border:1px solid var(--md-border);border-left:4px solid var(--md-accent);}
+#mergeDup .md-head{display:flex;align-items:center;gap:8px;margin:0 0 12px;}
+#mergeDup .md-head h3{margin:0;font-size:1.05em;}
+#mergeDup .md-badge{font-size:.75em;padding:2px 8px;border-radius:999px;background:var(--md-accent-bg);color:var(--md-accent);}
+#mergeDup .md-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px;}
+#mergeDup label.md-field{display:flex;flex-direction:column;gap:4px;font-size:.82em;color:var(--md-muted);}
+#mergeDup .md-field input,#mergeDup .md-field select{font-size:1.1em;padding:7px 10px;border:1px solid var(--md-border);border-radius:6px;background:var(--md-input);color:var(--md-fg);width:100%;box-sizing:border-box;}
+#mergeDup .md-field input:focus,#mergeDup .md-field select:focus{outline:2px solid var(--md-accent);outline-offset:-1px;}
+#mergeDup .md-checks{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:14px;font-size:.88em;}
+#mergeDup .md-checks label{display:flex;align-items:center;gap:6px;cursor:pointer;}
+#mergeDup .md-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;}
+#mergeDup .md-btn{padding:8px 14px;border-radius:6px;border:1px solid var(--md-border);background:var(--md-input);color:var(--md-fg);font-size:.88em;font-weight:500;cursor:pointer;}
+#mergeDup .md-btn:hover{border-color:var(--md-accent);}
+#mergeDup .md-btn-primary{background:var(--md-accent);border-color:var(--md-accent);color:#fff;}
+html[data-theme="dark"] #mergeDup .md-btn-primary{color:#1c1c24;}
+#mergeDup .md-btn-primary:hover{filter:brightness(1.08);}
 </style>');
-				$this->output('<div id="mergeDup"><h3>Merge Duplicate:</h3>');
+				$this->output('<div id="mergeDup"><div class="md-head"><h3>Merge duplicate</h3><span class="md-badge">moderator</span></div>');
 
 				// Build site dropdown dynamically
 				$site_options = '';
@@ -176,57 +189,40 @@ html[data-theme="dark"] #mergeDup .qa-form-tall-label{color:#e6e6e6;}
 
 				if (!$is_from_blog && !$is_to_blog) {
 					// Q → Q
-					$buttons[] = '<input name="copy_question_process" value="Copy Children" type="submit" class="qa-form-tall-button">';
-					$buttons[] = '<input name="merge_question_process" value="Merge and Redirect" type="submit" class="qa-form-tall-button">';
-					$buttons[] = '<input name="link_question_process" value="Only Redirect" type="submit" class="qa-form-tall-button">';
+					$buttons[] = '<button name="copy_question_process" value="1" type="submit" class="md-btn" title="Copy the answers and comments to the target question; keep this question">Copy children</button>';
+					$buttons[] = '<button name="link_question_process" value="1" type="submit" class="md-btn" title="Keep both posts; this question redirects to the target">Only redirect</button>';
+					$buttons[] = '<button name="merge_question_process" value="1" type="submit" class="md-btn md-btn-primary" title="Move answers and comments to the target and redirect this question there">Merge &amp; redirect</button>';
 				} else {
 					// At least one is a blog → only link
-					$buttons[] = '<input name="link_question_process" value="Only Redirect" type="submit" class="qa-form-tall-button" >';
+					$buttons[] = '<button name="link_question_process" value="1" type="submit" class="md-btn md-btn-primary" title="Keep both posts; this one redirects to the target">Only redirect</button>';
 				}
 
 
 				// Output merge form
 				$this->output('
-					<FORM METHOD="POST">
-					<TABLE>
-						<INPUT TYPE="hidden" NAME="is_to_blog" id="is_to_blog" VALUE="' . qa_html($is_to_blog) . '">
-						<INPUT TYPE="hidden" NAME="is_from_blog" id="is_from_blog" VALUE="' . qa_html($is_from_blog) . '">
-						<INPUT TYPE="hidden" NAME="merge_from_site" id="merge_from_site" VALUE="' . qa_html($from_site) . '">
-						<TR>
-							<TD CLASS="qa-form-tall-label">
-								From: &nbsp;
-								<INPUT NAME="merge_from" id="merge_from" TYPE="text" VALUE="' . qa_html($this->content['q_view']['raw']['postid']) . '" CLASS="qa-form-tall-number">
-								&nbsp; To: &nbsp;
-								<INPUT NAME="merge_to" id="merge_to" TYPE="text" VALUE="' . qa_html($merge_to_postid) . '" CLASS="qa-form-tall-number">
-							</TD>
-						</TR>
-						<TR>
-							<TD CLASS="qa-form-tall-label">
-								Merge into site: 
-								<SELECT NAME="merge_to_site" id="merge_to_site">' . $site_options . '</SELECT>
-							</TD>
-						</TR>'. (
-            (!$is_from_blog && !$is_to_blog) ? '
-						<TR>
-							<TD CLASS="qa-form-tall-label">
-								Force title of source post: 
-								<INPUT NAME="force_source_title" TYPE="checkbox" VALUE="" CLASS="qa-form-tall-text">
-							</TD>
-						</TR>
-						<TR>
-							<TD CLASS="qa-form-tall-label">
-								Force tags of source post: 
-								<INPUT NAME="force_source_tags" TYPE="checkbox" VALUE="" CLASS="qa-form-tall-text">
-							</TD>
-						</TR> ' : ''
-        ) . '
-						<TR>
-							<TD style="text-align:right;">
-								' . implode(' ', $buttons) . '
-							</TD>
-						</TR>
-					</TABLE>
-					</FORM>
+					<form method="post">
+						<input type="hidden" name="is_to_blog" id="is_to_blog" value="' . qa_html($is_to_blog) . '">
+						<input type="hidden" name="is_from_blog" id="is_from_blog" value="' . qa_html($is_from_blog) . '">
+						<input type="hidden" name="merge_from_site" id="merge_from_site" value="' . qa_html($from_site) . '">
+						<div class="md-grid">
+							<label class="md-field">From post
+								<input name="merge_from" id="merge_from" type="text" inputmode="numeric" value="' . qa_html($this->content['q_view']['raw']['postid']) . '">
+							</label>
+							<label class="md-field">To post
+								<input name="merge_to" id="merge_to" type="text" inputmode="numeric" value="' . qa_html($merge_to_postid) . '">
+							</label>
+							<label class="md-field">Target site
+								<select name="merge_to_site" id="merge_to_site">' . $site_options . '</select>
+							</label>
+						</div>' . (
+			(!$is_from_blog && !$is_to_blog) ? '
+						<div class="md-checks">
+							<label><input name="force_source_title" type="checkbox" value="1"> Use this post\'s title</label>
+							<label><input name="force_source_tags" type="checkbox" value="1"> Use this post\'s tags</label>
+						</div>' : ''
+		) . '
+						<div class="md-actions">' . implode('', $buttons) . '</div>
+					</form>
 				</div>');
 			}
 		}
