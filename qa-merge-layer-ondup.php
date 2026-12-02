@@ -139,7 +139,15 @@ class qa_html_theme_layer extends qa_html_theme_base
 			}
 
 			if ($merge_to_postid) {
-				$this->output('<div id="mergeDup" style="margin:10px 0 0 120px;padding:5px 10px;background:#FCC;border:1px solid #AAA;"><h3>Merge Duplicate:</h3>');
+				$this->output('<style>
+#mergeDup{margin:10px 0 0;padding:8px 12px;background:#fdecec;border:1px solid #e0b4b4;border-radius:6px;color:#333;}
+#mergeDup h3{margin:0 0 6px;}
+#mergeDup input[type=text],#mergeDup select{background:#fff;color:#222;border:1px solid #bbb;border-radius:4px;padding:2px 6px;}
+html[data-theme="dark"] #mergeDup{background:#2b1d1f;border-color:#5a3a3e;color:#e6e6e6;}
+html[data-theme="dark"] #mergeDup input[type=text],html[data-theme="dark"] #mergeDup select{background:#16161f;color:#e6e6e6;border-color:#4a4a5a;}
+html[data-theme="dark"] #mergeDup .qa-form-tall-label{color:#e6e6e6;}
+</style>');
+				$this->output('<div id="mergeDup"><h3>Merge Duplicate:</h3>');
 
 				// Build site dropdown dynamically
 				$site_options = '';
